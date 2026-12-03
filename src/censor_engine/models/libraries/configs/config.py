@@ -175,22 +175,5 @@ class Config(BaseModel):
 
     @model_validator(mode="after")
     def apply_merge_groups(self):
-        # Handle when Parts are not Specified
-        if self.enabled_parts is None:
-            self.enabled_parts = AIModelRegistry.get(
-                DEFAULT_MODEL
-            )().get_formatted_model_classifiers()
-            return self
-
-        # Handle Model-wide Parts
-        models = AIModelRegistry.get_all()
-        self.enabled_parts = [part.upper() for part in self.enabled_parts]
-        parts: list[str] = []
-        for part in self.enabled_parts:
-            if part in models:
-                parts += models[part]().get_formatted_model_classifiers()
-            else:
-                parts.append(part)
-        self.enabled_parts = parts
 
         return self
