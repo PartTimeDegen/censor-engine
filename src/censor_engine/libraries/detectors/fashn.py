@@ -17,7 +17,7 @@ from censor_engine.typing import Image
 
 # @AIModelRegistry.register()
 class Fashn(AIModel):
-    _model_classifiers: tuple[str, ...] = (
+    model_classifiers: tuple[str, ...] = (
         # "background",
         "face",
         # "hair",
@@ -76,10 +76,10 @@ class Fashn(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label(label),
+                label=label,
                 mask=(results == index).astype(np.uint8) * 255,
                 output_type=OutputType.PART,
             )
             for index, label in enumerate(internal_ids)
-            if label in self._model_classifiers
+            if label in self.model_classifiers
         ]

@@ -21,13 +21,12 @@ def get_images(
     base_folder = Path("tests/00_nsfw_images")
     if subfolder is not None:
         base_folder = base_folder / subfolder
-    folder = tuple(
-        [
-            str(path)
-            for path in natsorted(base_folder.glob("*"))
-            if not str(path).endswith(".gitkeep")
-        ]
-    )
+    folder = [
+        str(path)
+        for path in natsorted(base_folder.glob("*"))
+        if not str(path).endswith(".gitkeep")
+    ]
+
     if isinstance(use_short_list, bool) and use_short_list:
         return folder[:20]
     if isinstance(use_short_list, bool):

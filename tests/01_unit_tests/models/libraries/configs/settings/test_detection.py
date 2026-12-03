@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from censor_engine.libraries.registries import AIModelRegistry
 from censor_engine.models.enums import PartState
 from censor_engine.models.libraries.configs._constants import DEFAULT_MASK
 from censor_engine.models.libraries.configs.settings._detection import (
@@ -19,9 +20,6 @@ class TestPartSettings:
         class TestMask:
             def test_baseline(self):
                 assert PartSettings().mask == DEFAULT_MASK
-
-            def test_custom(self):
-                assert PartSettings(protection_mask="Box").mask == "Box"
 
         class TestMinimumScore:
             def test_baseline(self):
@@ -49,16 +47,6 @@ class TestPartSettings:
             def test_missing_state(self):
                 with pytest.raises(AttributeError):
                     PartSettings(state="doesn't exist").state  # type: ignore
-
-        class TestProtectionMask:
-            def test_baseline(self):
-                assert PartSettings().protection_mask is None
-
-            def test_custom(self):
-                assert (
-                    PartSettings(protection_mask="Box").protection_mask
-                    == "Box"
-                )
 
         class TestFade:
             def test_baseline(self):
@@ -141,11 +129,33 @@ class TestDetectionSettings:
             ds = DetectionSettings(enabled_parts=["FEMALE_FACE"])
             assert ds.enabled_parts == ["FEMALE_FACE"]
 
-        # TODO: This needs to be implemented, need the register updated
-        # def test_all_word(self):
-        # ds = DetectionSettings(enabled_parts=["FEMALE_FACE"])
-        # def test_part_accepted(self): ...
-        # ds = DetectionSettings(enabled_parts=["PLACEHOLDER"])
+        def test_no_enabled_parts(self):
+            ds = DetectionSettings()
+            assert (
+                ds.enabled_parts
+                == AIModelRegistry.get(
+                    "NUDENET"
+                )().get_formatted_model_classifiers()
+            )
+
+        def test_model_wide_parts(self):
+            ds = DetectionSettings(
+                enabled_parts=[
+                    "nudenet",
+                    "nevermore",
+                    "humanparse_hair",
+                    "YOLOSEG_PERSON",
+                ]
+            )
+            assert sorted(ds.enabled_parts) == sorted(
+                AIModelRegistry.get(
+                    "NUDENET"
+                )().get_formatted_model_classifiers()
+                + AIModelRegistry.get(
+                    "NEVERMORE"
+                )().get_formatted_model_classifiers()
+                + ["HUMANPARSE_HAIR", "YOLOSEG_PERSON"]
+            ), ds.enabled_parts
 
     class TestDefaultSettings:
         def test_baseline(self):
@@ -154,13 +164,11 @@ class TestDetectionSettings:
                     "mask": "Circle",
                     "state": "protected",
                     "fade": 0.5,
-                    "protection_mask": "placeholder",
                 }  # type: ignore
             )
-            assert ds.default_settings.mask == "Circle"
+            assert ds.default_settings.mask == "CIRCLE"
             assert ds.default_settings.state == PartState.PROTECTED
             assert ds.default_settings.fade == 0.5
-            assert ds.default_settings.protection_mask == "placeholder"
 
     class TestParts:
         def test_baseline(self):
@@ -171,15 +179,13 @@ class TestDetectionSettings:
                         "mask": "Circle",
                         "state": "protected",
                         "fade": 0.5,
-                        "protection_mask": "placeholder",
                     }
                 },  # type: ignore
             )
             assert len(ds.part_settings) == 1
-            assert ds.part_settings["Thing"].mask == "Circle"
+            assert ds.part_settings["Thing"].mask == "CIRCLE"
             assert ds.part_settings["Thing"].state == PartState.PROTECTED
             assert ds.part_settings["Thing"].fade == 0.5
-            assert ds.part_settings["Thing"].protection_mask == "placeholder"
 
         def test_default_enabled_parts(self):
             ds = DetectionSettings()
@@ -198,7 +204,6 @@ class TestDetectionSettings:
             assert ds.part_settings["Thing"].mask == DEFAULT_MASK
             assert ds.part_settings["Thing"].state == PartState.UNPROTECTED
             assert ds.part_settings["Thing"].fade == 0.0
-            assert ds.part_settings["Thing"].protection_mask is None
 
         def test_empty(self):
             ds = DetectionSettings(part_settings={})  # type: ignore
@@ -212,17 +217,14 @@ class TestDetectionSettings:
                         "mask": "Circle",
                         "state": "protected",
                         "fade": 0.5,
-                        "protection_mask": "placeholder",
                     },
                     "Thing2": {},
                 },  # type: ignore
             )
             assert len(ds.part_settings) == 2
-            assert ds.part_settings["Thing"].mask == "Circle"
+            assert ds.part_settings["Thing"].mask == "CIRCLE"
             assert ds.part_settings["Thing"].state == PartState.PROTECTED
             assert ds.part_settings["Thing"].fade == 0.5
-            assert ds.part_settings["Thing"].protection_mask == "placeholder"
             assert ds.part_settings["Thing2"].mask == DEFAULT_MASK
             assert ds.part_settings["Thing2"].state == PartState.UNPROTECTED
             assert ds.part_settings["Thing2"].fade == 0.0
-            assert ds.part_settings["Thing2"].protection_mask is None

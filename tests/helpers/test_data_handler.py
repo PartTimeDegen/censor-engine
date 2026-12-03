@@ -19,10 +19,14 @@ def _get_test_data_path(file_path: Path) -> Path:
 
 
 def _create_new_test_data(
-    expected_file: Path, checkme_file: Path, test_folder: Path, image
+    expected_file: Path,
+    checkme_file: Path,
+    test_folder: Path,
+    image,
+    multiple_test_mode,
 ):
-    # Create Expected.jpg
-    cv2.imwrite(str(expected_file), image)
+    # Create Expected.png
+    cv2.imwrite(f"{expected_file}", image)
 
     # Create Check File
     if not (IGNORE_CHECKME or checkme_file == Path()):
@@ -33,7 +37,8 @@ def _create_new_test_data(
         "Expected Image Data didn't exist, please check, if it's good, "
         f"delete the .checkme file. ({test_folder})"
     )
-    pytest.fail(msg)
+    if not multiple_test_mode:
+        pytest.fail(msg)
 
 
 def run_comparison_test(test_folder, expected_image, image):
@@ -54,7 +59,7 @@ def run_comparison_test(test_folder, expected_image, image):
             cv2.absdiff(expected_image, image),
         )
 
-    assert test
+    return test
 
 
 def _check_files(expected_file: Path, test_folder: Path, image):
@@ -64,7 +69,7 @@ def _check_files(expected_file: Path, test_folder: Path, image):
 
     # Compare Images
     expected_image = cv2.imread(str(expected_file))
-    run_comparison_test(test_folder, expected_image, image)
+    return run_comparison_test(test_folder, expected_image, image)
 
 
 def handle_test_data(
@@ -72,6 +77,7 @@ def handle_test_data(
     image: np.ndarray,
     file_path: Path,
     debug_mode: bool = False,
+    multiple_test_mode: bool = False,
 ):
     # Make Base Folders
     test_folder = (
@@ -81,15 +87,18 @@ def handle_test_data(
     )
     test_folder.mkdir(parents=True, exist_ok=True)
 
-    if debug_mode:
-        _create_new_test_data(Path(test_name), Path(), test_folder, image)
-
     # Check if Exists
     expected_file = test_folder / "expected.png"
     checkme_file = test_folder / ".checkme"
+    if debug_mode:
+        _create_new_test_data(
+            expected_file, Path(), test_folder, image, multiple_test_mode
+        )
 
     if not expected_file.exists():
-        _create_new_test_data(expected_file, checkme_file, test_folder, image)
+        _create_new_test_data(
+            expected_file, checkme_file, test_folder, image, multiple_test_mode
+        )
 
     if checkme_file.exists() and not IGNORE_CHECKME:
         cv2.imwrite(str(expected_file), image)
@@ -97,10 +106,15 @@ def handle_test_data(
             "Found the .checkme file, "
             f"please check and delete. ({test_folder})"
         )
-        pytest.fail(msg)
+        if not multiple_test_mode:
+            pytest.fail(msg)
 
     else:
-        _check_files(expected_file, test_folder, image)
-        # if IGNORE_CHECKME:
+        output = _check_files(expected_file, test_folder, image)
+        if multiple_test_mode:
+            return output
+        assert output
+    return None
+    # if IGNORE_CHECKME:
 
-        # pytest.fail("Disable Checkme Bypass")
+    # pytest.fail("Disable Checkme Bypass")

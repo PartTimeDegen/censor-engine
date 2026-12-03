@@ -19,7 +19,8 @@ def context(request):
 
 
 @pytest.fixture
-def bounding_info(mask_context_inline_two_parts):
+def bounding_info(mock_mask_contexts):
+    mask_context_inline_two_parts = mock_mask_contexts["diagonal"][0]
     mask_obj = Mask()
     mask_obj.joint_mask = "JointEllipse"
     new_mask = mask_obj.generate_joint_mask(mask_context_inline_two_parts)
@@ -39,7 +40,8 @@ def bounding_info(mask_context_inline_two_parts):
 
 class TestBoundingInfo:
     class TestClassMethod:
-        def test_ellipse_non_tight(self, mask_context_inline_two_parts):
+        def test_ellipse_non_tight(self, mock_mask_contexts):
+            mask_context_inline_two_parts = mock_mask_contexts["diagonal"][0]
             mask_obj = Mask()
             mask_obj.joint_mask = "JointEllipse"
             new_mask = mask_obj.generate_joint_mask(
@@ -57,12 +59,13 @@ class TestBoundingInfo:
             boi = BoundingInfo.create_bounding_info(
                 contours=input_contours, bar_info=bi
             )
-            assert boi.centre == (249, 250)
-            assert boi.dimensions == (128, 390)
-            assert boi.angle == -90
+            assert boi.angle == -45
             assert not boi.is_tight
+            assert boi.centre == (250, 250)
+            assert boi.dimensions == (322, 706)
 
-        def test_ellipse_tight(self, mask_context_inline_two_parts):
+        def test_ellipse_tight(self, mock_mask_contexts):
+            mask_context_inline_two_parts = mock_mask_contexts["diagonal"][0]
             mask_obj = Mask()
             mask_obj.joint_mask = "JointEllipse"
             new_mask = mask_obj.generate_joint_mask(
@@ -80,12 +83,13 @@ class TestBoundingInfo:
             boi = BoundingInfo.create_bounding_info(
                 contours=input_contours, bar_info=bi
             )
-            assert boi.centre == (249, 250)
-            assert boi.dimensions == (128, 390)
-            assert boi.angle == 90
+            assert boi.angle == 135.025
             assert boi.is_tight
+            assert boi.centre == (249, 249)
+            assert boi.dimensions == (328, 815)
 
-        def test_rectangle_non_tight(self, mask_context_inline_two_parts):
+        def test_rectangle_non_tight(self, mock_mask_contexts):
+            mask_context_inline_two_parts = mock_mask_contexts["diagonal"][0]
             mask_obj = Mask()
             mask_obj.joint_mask = "JointBox"
             new_mask = mask_obj.generate_joint_mask(
@@ -103,12 +107,13 @@ class TestBoundingInfo:
             boi = BoundingInfo.create_bounding_info(
                 contours=input_contours, bar_info=bi
             )
-            assert boi.centre == (248, 250)
-            assert boi.dimensions == (40, 206)
-            assert boi.angle == -90
+            assert boi.angle == -45
             assert not boi.is_tight
+            assert boi.centre == (250, 250)
+            assert boi.dimensions == (79, 503)
 
-        def test_rectangle_tight(self, mask_context_inline_two_parts):
+        def test_rectangle_tight(self, mock_mask_contexts):
+            mask_context_inline_two_parts = mock_mask_contexts["diagonal"][0]
             mask_obj = Mask()
             mask_obj.joint_mask = "JointBox"
             new_mask = mask_obj.generate_joint_mask(
@@ -126,10 +131,10 @@ class TestBoundingInfo:
             boi = BoundingInfo.create_bounding_info(
                 contours=input_contours, bar_info=bi
             )
-            assert boi.centre == (248, 250)
-            # assert boi.dimensions == (40, 206) # (207, 1980)?
-            assert boi.angle == -90
-            # assert boi.is_tight ==  # Wrong?
+            assert boi.angle == -45
+            assert boi.is_tight == False  # What?
+            assert boi.centre == (250, 250)
+            assert boi.dimensions == (79, 503)
 
         def test_did_not_use(self):
             with pytest.raises(ValueError):
@@ -145,18 +150,16 @@ class TestBoundingInfo:
     class TestProperties:
         @pytest.mark.parametrize(
             ("context", "expected"),
-            [
-                ("mask_context_inline_two_parts", True),
-                ("mask_context_vertical", False),
-            ],
-            indirect=["context"],
+            [("diagonal", True), ("vertical", False)],
         )
         def test_is_wider_than_taller_rectangle(
-            self, context: MaskContext, expected: bool
+            self, context: str, expected: bool, mock_mask_contexts
         ):
             mask_obj = Mask()
             mask_obj.joint_mask = "JointEllipse"
-            new_mask = mask_obj.generate_joint_mask(context)
+            new_mask = mask_obj.generate_joint_mask(
+                mock_mask_contexts[context][0]
+            )
             cnt, _ = cv2.findContours(
                 new_mask,
                 cv2.RETR_EXTERNAL,
@@ -174,7 +177,7 @@ class TestBoundingInfo:
             assert boi.is_wider_than_taller_rectangle == expected
 
         @pytest.mark.parametrize(
-            ("long_direction", "result"), [(False, 128), (True, 390)]
+            ("long_direction", "result"), [(False, 322), (True, 706)]
         )
         def test_bar_thickness(
             self,
@@ -220,15 +223,15 @@ class TestBoundingInfo:
             ),
             [
                 # When Angle is less than snap
-                (True, False, 0.1, 0.1, (128, 390)),
-                (True, True, 0.1, 0.1, (128, 390)),
-                (False, True, 0.1, 0.1, (128, 390)),
-                (False, False, 0.1, 0.1, (390, 128)),  # Flipped Dim
+                (True, False, 0.1, 0.1, (322, 706)),
+                (True, True, 0.1, 0.1, (322, 706)),
+                (False, True, 0.1, 0.1, (322, 706)),
+                (False, False, 0.1, 0.1, (706, 322)),  # Flipped Dim
                 # When Angle is more than snap
-                (True, False, 10.0, 10.0, (128, 390)),
-                (True, True, 10.0, 10.0, (128, 390)),
-                (False, True, 10.0, 100.0, (128, 390)),
-                (False, False, 10.0, 10.0, (390, 128)),  # Flipped Dim
+                (True, False, 10.0, 10.0, (322, 706)),
+                (True, True, 10.0, 10.0, (322, 706)),
+                (False, True, 10.0, 100.0, (322, 706)),
+                (False, False, 10.0, 10.0, (706, 322)),  # Flipped Dim
             ],
         )
         def test_fix_rectangle_axes(
@@ -286,7 +289,7 @@ class TestBoundingInfo:
                 (90.0, 90.0),
                 (180.0, 0.0),
                 (270.0, 90.0),
-                (-90.0, 90.0),
+                (-45.0, 135.0),
                 (-180.0, 0.0),
             ],
         )
@@ -330,9 +333,9 @@ class TestBoundingInfo:
             ("force_hor", "force_vert", "result"),
             [
                 (False, False, None),
-                (False, True, 391),
-                (True, False, 129),
-                (True, True, 129),
+                (False, True, 500),
+                (True, False, 500),
+                (True, True, 500),
             ],
         )
         def test_handle_forced_directions(

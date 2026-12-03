@@ -42,7 +42,6 @@ class MaskManager:
 
     # Generated
     _obj_mask: Mask = field(init=False)
-    _obj_mask_protected: Mask = field(init=False)
 
     # Mask Arrays
     _original_mask: MaskImage = field(init=False)

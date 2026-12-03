@@ -105,9 +105,9 @@ class StateHandlingStrategy:
     @staticmethod
     def revealed_state(part_pair: PartPair) -> None:
         part_order = (
-            part_pair.arg_order
-            if not part_pair.a_has_higher_state
-            else part_pair.inverse_arg_order
+            part_pair.inverse_arg_order
+            if part_pair.a_has_higher_state
+            else part_pair.arg_order
         )
         _subtract_masks(*part_order)
 
@@ -123,7 +123,7 @@ class StateHandlingStrategy:
                 removed_parts,
             )
 
-        elif part_pair.a_has_higher_state:
+        elif part_pair.state_a >= part_pair.state_b:
             _subtract_masks(*part_pair.arg_order)
 
 
@@ -150,33 +150,36 @@ class PartStateMechanism:
             if part_a in removed_parts:
                 continue
 
+            counter = 0
             for part_b in sorted_parts[index + 1 :]:
                 if part_b in removed_parts:
                     continue
 
                 part_pair = PartPair(part_a, part_b)
 
+                cv2.imwrite(
+                    f"_{counter}.jpg",
+                    part_a.mask_manager.current_mask,
+                )
                 # MATCHING: Merge if both parts have the same settings
                 if part_pair.matching_censors and part_pair.matching_state:
                     StateHandlingStrategy.matching_state(
                         part_pair, parts, removed_parts
                     )
-
+                    continue
+                counter += 1
                 # PROTECTED: If `censors` match, combine instead of subtracting
-                elif PartState.PROTECTED in (
-                    part_pair.state_a,
-                    part_pair.state_b,
-                ):
+                if part_pair.state_a == PartState.PROTECTED:
                     StateHandlingStrategy.protected_state(
                         part_pair, parts, removed_parts
                     )
 
                 # REVEALED: Higher-ranked part subtracts from lower-ranked part
-                elif part_pair.state_a == PartState.REVEALED:
+                if part_pair.state_a == PartState.REVEALED:
                     StateHandlingStrategy.revealed_state(part_pair)
 
                 # UNPROTECTED: Merge if same censors, otherwise subtract
-                elif part_pair.state_a == PartState.UNPROTECTED:
+                if part_pair.state_a == PartState.UNPROTECTED:
                     StateHandlingStrategy.unprotected_state(
                         part_pair, parts, removed_parts
                     )

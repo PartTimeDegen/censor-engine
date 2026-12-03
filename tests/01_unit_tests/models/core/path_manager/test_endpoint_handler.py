@@ -2,15 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from censor_engine.models.core.cli.structs import (
-    EngineFlags,
-    ParsedArguments,
-)
 from censor_engine.models.core.path_manager._endpoint_handler import (
     EndpointHandler,
 )
 from censor_engine.models.core.path_manager.path_manager import (
     PathManager,
+)
+from censor_engine.models.core.path_manager.schemas import (
+    EngineFlags,
+    ParsedArguments,
 )
 from censor_engine.models.core.tools.debugger.enums import DebugLevel
 from censor_engine.models.libraries.configs.config import Config

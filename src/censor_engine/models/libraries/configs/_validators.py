@@ -86,12 +86,3 @@ def convert_debug_level(debug_level: str | DebugLevel) -> DebugLevel:
 
 def convert_state(state: str | PartState) -> PartState:
     return _generic_convert_to_enum(state, PartState, "PartState")  # type: ignore
-
-
-# Fixers
-# TODO: Need to do the Registry first
-# def fix_enabled_detections(input_data: str | list[str]) -> list[str]:
-#     if isinstance(input_data, list):
-#         return input_data
-
-#     if input_data != "all":

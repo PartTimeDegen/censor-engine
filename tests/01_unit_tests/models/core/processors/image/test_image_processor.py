@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import cv2
 import pytest
@@ -10,9 +11,11 @@ from censor_engine.models.core.processors.image.model_manager import (
     ModelManager,
 )
 from censor_engine.models.libraries.configs.config import Config
-from censor_engine.typing import Image
-from tests.fixtures.configs import CONFIG_DICTS, PROCESSOR_DICT
+from tests.fixtures.censor_images import DO_SETS
+from tests.fixtures.configs import PROCESSOR_DICT
+from tests.helpers.controls import USE_NSFW_IMAGES
 from tests.helpers.nsfw_images import get_images, read, write
+from tests.helpers.test_data_handler import handle_test_data
 
 file_path = Path(__file__)
 file_path_parts = file_path.parts
@@ -22,15 +25,39 @@ easy_file_path = Path(*file_path_parts[: test_folder_index + 1])
 
 class TestImageProcessor:
     class TestStartImageProcess:
-        @pytest.mark.parametrize("config", CONFIG_DICTS.keys())
-        def test_working(self, base_image: Image, config: dict):
-            output = ImageProcessor().start_image_process(
-                base_image,
-                ModelManager(Config.model_validate(CONFIG_DICTS[config])),
+        @pytest.mark.parametrize("name", DO_SETS.keys())
+        def test_working(
+            self,
+            mocker,
+            name,
+            mock_images,
+            mock_config_no_reverse,
+        ):
+            ip = ImageProcessor()
+            # Setup Mock
+            mock_model_manager = mocker.patch(
+                "censor_engine.models.core.processors.image.image_processor.ModelManager"
+            )
+            mock_model_manager.return_value.config = mock_config_no_reverse
+            mocker.patch(
+                "censor_engine.models.core.processors.image.image_processor.DetectionManager.run_detection_pipeline",
+                return_value=DO_SETS[name],
+            )
+
+            output = ip.start_image_process(
+                mock_images[name],
+                mock_model_manager(mock_config_no_reverse),
+            )
+            handle_test_data(
+                Path(f"image_processor/working/{name}"),
+                image=output,
+                file_path=file_path,
             )
 
         @pytest.mark.parametrize("config", PROCESSOR_DICT.keys())
         def test_live(self, config: dict):
+            if not USE_NSFW_IMAGES:
+                return
             ip = ImageProcessor()
 
             model_manager = ModelManager(

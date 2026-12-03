@@ -18,7 +18,7 @@ from censor_engine.typing import Image
 # @AIModelRegistry.register()
 class FairFace(AIModel):
     # Public
-    _model_classifiers: tuple[str, ...] = (
+    model_classifiers: tuple[str, ...] = (
         "Black",
         "East Asian",
         "Indian",
@@ -70,7 +70,7 @@ class FairFace(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label(names[class_name]),
+                label=names[class_name],
                 score=float(score),
                 bbox=AbsoluteBBox.from_xyxy(bbox),
             )
@@ -80,5 +80,5 @@ class FairFace(AIModel):
                 classes,
                 strict=False,
             )
-            if names[class_name] in self._model_classifiers
+            if names[class_name] in self.model_classifiers
         ]

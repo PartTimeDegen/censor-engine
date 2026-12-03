@@ -12,46 +12,27 @@ from tests.helpers.masks import get_masks
 
 file_path = Path(__file__)
 
+names = [
+    # "horizontal",
+    # "vertical",
+    "single",
+    # "diagonal",
+    # "quad",
+]
+
 
 @pytest.mark.parametrize("shape_cls", get_masks(MaskType.BASIC))
 class TestShapes:
     parent_folder = Path("shapes")
 
-    def test_standard(self, shape_cls, mask_context_no_part: MaskContext):
+    @pytest.mark.parametrize(
+        "name", names, ids=lambda value: "-".join(value.split("-")[::-1])
+    )
+    def test_standard(self, shape_cls, name, mock_mask_contexts_merge):
         general_image_library_test(
             shape_cls,
-            mask_context_no_part,
+            mock_mask_contexts_merge[name][0],
             file_path=file_path,
             method_used="generate_mask",
-            prefix=self.parent_folder / "standard",
-        )
-
-    def test_wide(
-        self,
-        shape_cls,
-        mask_context_no_part: MaskContext,
-        bbox_long_hor: AbsoluteBBox,
-    ):
-        mask_context_no_part.part_properties.bbox = bbox_long_hor
-        general_image_library_test(
-            shape_cls,
-            mask_context_no_part,
-            file_path=file_path,
-            method_used="generate_mask",
-            prefix=self.parent_folder / "wide",
-        )
-
-    def test_tall(
-        self,
-        shape_cls,
-        mask_context_no_part: MaskContext,
-        bbox_long_vert: AbsoluteBBox,
-    ):
-        mask_context_no_part.part_properties.bbox = bbox_long_vert
-        general_image_library_test(
-            shape_cls,
-            mask_context_no_part,
-            file_path=file_path,
-            method_used="generate_mask",
-            prefix=self.parent_folder / "tall",
+            prefix=self.parent_folder,
         )

@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from censor_engine.models.core.cli.structs import ParsedArguments
 from censor_engine.models.libraries.configs.config import Config
 
 from ._endpoint_handler import EndpointHandler
@@ -11,7 +10,7 @@ from ._structs import (
     PathManagerFlags,
     ToolPaths,
 )
-from .schemas import IndexedFile
+from .schemas import IndexedFile, ParsedArguments
 
 
 @dataclass(slots=True)
@@ -28,7 +27,7 @@ class PathManager:
 
     # Input Variables
     base_dir: Path
-    args: ParsedArguments
+    args: ParsedArguments = field(default_factory=ParsedArguments)  # type: ignore
 
     # Public Paths
     config: Config = field(init=False)

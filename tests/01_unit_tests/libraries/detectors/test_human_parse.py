@@ -72,7 +72,7 @@ class TestHumanParse:
 
         def test_hair_and_outfit(self):
             human_parse = HumanParse()
-            human_parse._model_classifiers = ("outfit", "hair")
+            human_parse.model_classifiers = ("outfit", "hair")
             human_parse.initiate_model()
             for image_path in get_images():
                 input_image = read(image_path)

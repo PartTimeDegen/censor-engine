@@ -46,7 +46,6 @@ class EffectManager:
 
         """
         # Get he effect class and shorthand the params
-        print(censor)
         effect = self.get_effect_class(censor.effect)
         params = censor.parameters
 

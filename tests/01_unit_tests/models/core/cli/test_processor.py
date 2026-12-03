@@ -1,8 +1,9 @@
 from unittest.mock import patch
 
-from censor_engine.models.core.cli._parser import build_parser
-from censor_engine.models.core.cli._processor import process_arguments
+from censor_engine.cli._parser import build_parser
+from censor_engine.cli._processor import process_arguments
 from censor_engine.models.core.tools.debugger.enums import DebugLevel
+from censor_engine.models.libraries.configs.config import Config
 
 
 def parse_args(*args):
@@ -53,7 +54,7 @@ class TestUncensoredLocation:
 class TestConfig:
     @patch("censor_engine.models.libraries.configs.config.Config.from_yaml")
     def test_config_loaded(self, mock_from_yaml):
-        config = object()
+        config = Config()
         mock_from_yaml.return_value = config
 
         parsed = process_arguments(

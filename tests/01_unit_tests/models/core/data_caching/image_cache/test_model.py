@@ -16,6 +16,7 @@ from censor_engine.models.libraries.ai_models._enums import OutputType
 from censor_engine.models.libraries.ai_models.output_schemas import (
     DetectorOutput,
 )
+from tests.fixtures.censor_images import DO_SETS
 
 
 @pytest.fixture
@@ -27,36 +28,7 @@ def media_file(tmp_path):
 
 DUMMY_DATA = AIOutputData(
     model_name="dummy",
-    output_data=[
-        DetectorOutput(
-            origin="dummy",
-            output_type=OutputType.PART,
-            part_id=0,
-            label="dummy_0",
-            score=0.67,
-        ),
-        DetectorOutput(
-            origin="dummy",
-            output_type=OutputType.PART,
-            part_id=1,
-            label="dummy_1",
-            score=0.67,
-        ),
-        DetectorOutput(
-            origin="dummy",
-            output_type=OutputType.PART,
-            part_id=2,
-            label="dummy_2",
-            score=0.67,
-        ),
-        DetectorOutput(
-            origin="dummy",
-            output_type=OutputType.PART,
-            part_id=3,
-            label="dummy_3",
-            score=0.67,
-        ),
-    ],
+    output_data=DO_SETS["body"],
 )
 
 
@@ -90,6 +62,15 @@ class TestImageCacheSave:
 
         with output_file.open() as f:
             actual = CacheData.model_validate_json(f.read())
+
+        for index in range(len(actual.cache_data[0].output_data)):
+            actual_data = actual.cache_data[0].output_data[index]
+            expected_data = expected.cache_data[0].output_data[index]
+
+            if actual_data != expected_data:
+                print(f"{actual_data=}")
+                print(f"{expected_data=}")
+                print()
 
         assert actual == expected
 

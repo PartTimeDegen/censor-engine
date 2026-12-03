@@ -23,9 +23,10 @@ class TestBaseMask:
     class TestCoreMethods:
         def test_pre_process(
             self,
-            mask_context_inline_two_parts: MaskContext,
             mask: Mask,
+            mock_mask_contexts,
         ):
+            mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
             # Non-Bar Case
             mc, _ = mask._pre_process(mask_context_inline_two_parts)
             assert mc == mask_context_inline_two_parts
@@ -44,17 +45,20 @@ class TestBaseMask:
 
         def test_generate(
             self,
-            mask_context_inline_two_parts: MaskContext,
             mask: Mask,
+            mock_mask_contexts,
         ):
+            mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
             with pytest.raises(NotImplementedError):
                 mask.generate_mask(mask_context_inline_two_parts)
 
         def test_internal_generate(
             self,
-            mask_context_inline_two_parts: MaskContext,
             mask: Mask,
+            mock_mask_contexts,
         ):
+            mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
+
             # Base
             with patch.object(
                 type(mask),
@@ -87,9 +91,11 @@ class TestBaseMask:
     class TestAPIHelpers:
         def test_generate_single_mask(
             self,
-            mask_context_inline_two_parts: MaskContext,
             mask: Mask,
+            mock_mask_contexts,
         ):
+            mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
+
             single_mask = MaskRegistry.get("Box")().generate_mask(
                 mask_context_inline_two_parts
             )
@@ -100,9 +106,10 @@ class TestBaseMask:
 
         def test_generate_joint_mask(
             self,
-            mask_context_inline_two_parts: MaskContext,
             mask: Mask,
+            mock_mask_contexts,
         ):
+            mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
             joint_mask = MaskRegistry.get("JointBox")().generate_mask(
                 mask_context_inline_two_parts
             )

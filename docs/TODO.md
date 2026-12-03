@@ -11,6 +11,9 @@
         - Mask converter^ # It's pretty simple but worth it for documenting behaviour
 
 
+    - Config
+        - Can make Merge Logic in Config
+
     - Backlog
         - Other Parts
         - Main

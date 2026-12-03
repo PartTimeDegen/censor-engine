@@ -47,6 +47,24 @@ class AbsoluteBBox(BaseModel):
 
     @classmethod
     def from_cxcywh(
+        cls, bbox: tuple[float, float, float, float]
+    ) -> AbsoluteBBox:
+        """
+        Create a bounding box from normalized YOLO coordinates.
+
+        :param bbox: (center_x, center_y, width, height)
+        """
+        cx, cy, w, h = bbox
+
+        return cls(
+            x1=round(cx - (w / 2)),
+            y1=round(cy - (h / 2)),
+            x2=round(cx + (w / 2)),
+            y2=round(cy + (h / 2)),
+        )
+
+    @classmethod
+    def from_cxcy_pcwh(
         cls,
         bbox: tuple[float, float, float, float],
         image_width: int,
@@ -54,6 +72,7 @@ class AbsoluteBBox(BaseModel):
     ) -> AbsoluteBBox:
         """
         Create a bounding box from normalized YOLO coordinates.
+        This uses percentage width and height.
 
         :param bbox: (center_x, center_y, width, height)
         :param image_width: Image width in pixels.
@@ -208,3 +227,26 @@ class DetectorOutput(BaseModel):
             )
 
         return self
+
+    @staticmethod
+    def format_label(label: str, origin: str):
+        if label.startswith(f"{origin}_".upper()):
+            return label
+
+        return f"{origin}_{label}".upper()
+
+    @model_validator(mode="before")
+    @classmethod
+    def redefine_label(self, data: dict):
+        if (
+            isinstance(data, dict)
+            and data.get("label") is None
+            and data.get("origin") is None
+        ):
+            return self
+
+        origin = data["origin"]
+        label = data["label"]
+
+        data["label"] = DetectorOutput.format_label(label, origin)
+        return data

@@ -1,13 +1,12 @@
 from argparse import Namespace
 from pathlib import Path
 
-from censor_engine.models.core.tools.debugger.enums import DebugLevel
-from censor_engine.models.libraries.configs.config import Config
-
-from .structs import (
+from censor_engine.models.core.path_manager.schemas import (
     EngineFlags,
     ParsedArguments,
 )
+from censor_engine.models.core.tools.debugger.enums import DebugLevel
+from censor_engine.models.libraries.configs.config import Config
 
 
 def process_arguments(args: Namespace) -> ParsedArguments:

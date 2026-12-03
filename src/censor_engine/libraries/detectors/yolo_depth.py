@@ -15,7 +15,7 @@ from censor_engine.typing import Image
 @AIModelRegistry.register()
 class YoloDepth(AIModel):
     # Public
-    _model_classifiers: tuple[str, ...] = ()
+    model_classifiers: tuple[str, ...] = ()
     model_caching_type: ModelType = ModelType.TORCH
     model_file: str = "yolo26x-depth.pt"
 
@@ -43,7 +43,7 @@ class YoloDepth(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label("depth"),
+                label="depth",
                 depth_map=depth,
                 output_type=OutputType.DEPTH,
             )

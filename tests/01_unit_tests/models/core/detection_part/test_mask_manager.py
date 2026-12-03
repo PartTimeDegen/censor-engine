@@ -9,40 +9,39 @@ from tests.fixtures._dimensions import CANVAS_SIZE
 
 
 @pytest.fixture
-def mask_manager(mask_context_no_part: MaskContext) -> MaskManager:
-    return MaskManager(
-        "Box",
-        mask_context_no_part,
-    )
+def mask_context(mock_mask_contexts) -> MaskContext:
+    return mock_mask_contexts["quad"][0]
+
+
+@pytest.fixture
+def mask_manager(mask_context) -> MaskManager:
+    return MaskManager("BOX", mask_context)
+
+
+@pytest.fixture
+def mask_image(mock_masks) -> MaskImage:
+    return mock_masks["quad"]
 
 
 class TestMaskManager:
-    def test_working(self, mask_context_quad_square: MaskContext):
-        MaskManager(
-            "Box",
-            mask_context_quad_square,
-        )
+    def test_working(self, mask_context: MaskContext):
+        MaskManager("BOX", mask_context)
 
     class TestPostInitVariables:
-        def test_working(self, mask_context_no_part: MaskContext):
-            mm = MaskManager(
-                "Box",
-                mask_context_no_part,
-            )
+        def test_working(self, mask_context: MaskContext):
+            mm = MaskManager("BOX", mask_context)
 
             # Created
             assert mm.image_shape == (CANVAS_SIZE, CANVAS_SIZE)
-            assert len(mm.layers_of_mask) == 1
 
             # Generated
             assert type(mm._obj_mask) == type(
                 MaskManager.get_mask_class(mm.mask_name)
             )
-            assert type(mm._obj_mask_protected) == type(mm._obj_mask)
 
     class TestMethods:
         def test_get_mask_class(self, mask_manager: MaskManager):
-            mask_class = mask_manager.get_mask_class("Box")
+            mask_class = mask_manager.get_mask_class("BOX")
 
             assert type(mask_class).__name__ == "Box"
             assert mask_class.mask_type == MaskType.BASIC
@@ -50,15 +49,13 @@ class TestMaskManager:
         def test_add_to_current_mask(
             self,
             mask_manager: MaskManager,
-            mask_two_parts_inline: MaskImage,
+            mask_image,
         ):
             base_mask = mask_manager.current_mask.copy()
-            mask_manager.add_to_current_mask(mask_two_parts_inline)
+            mask_manager.add_to_current_mask(mask_image)
 
             assert not np.array_equal(base_mask, mask_manager.current_mask)
-            assert not np.array_equal(
-                mask_two_parts_inline, mask_manager.current_mask
-            )
+            assert not np.array_equal(mask_image, mask_manager.current_mask)
 
         def test_subtract_from_current_mask(self, mask_manager: MaskManager):
             mask_manager.subtract_from_current_mask(mask_manager.current_mask)
@@ -66,14 +63,12 @@ class TestMaskManager:
             assert np.count_nonzero(mask_manager.current_mask) == 0
 
         def test_compile_base_masks(
-            self, mask_manager: MaskManager, mask_two_parts_inline: MaskImage
+            self, mask_manager: MaskManager, mask_image
         ):
-            mask_manager.layers_of_mask += [mask_two_parts_inline]
+            mask_manager.layers_of_mask += [mask_image]
             base_mask = mask_manager.current_mask.copy()
 
-            assert len(mask_manager.layers_of_mask) == 2
+            assert len(mask_manager.layers_of_mask) == 1
             mask_manager.compile_base_masks()
             assert not np.array_equal(base_mask, mask_manager.current_mask)
-            assert not np.array_equal(
-                mask_two_parts_inline, mask_manager.current_mask
-            )
+            assert not np.array_equal(mask_image, mask_manager.current_mask)

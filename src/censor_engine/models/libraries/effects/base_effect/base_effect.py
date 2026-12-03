@@ -41,16 +41,6 @@ class Effect:
     ) -> tuple[EffectContext, dict]:
         return (effect_context, kwargs)
 
-    def _internal_generate_effect(
-        self,
-        effect_context: EffectContext,
-        **kwargs: dict,
-    ) -> Image:
-        new_effect_context, new_kwargs = self._pre_process(
-            effect_context, **kwargs
-        )
-        return self.generate_effect(new_effect_context, **new_kwargs)
-
     # Public Methods
     def generate_effect_pre_process(
         self, effect_context: EffectContext, **kwargs: dict

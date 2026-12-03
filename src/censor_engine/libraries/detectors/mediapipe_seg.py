@@ -50,7 +50,7 @@ _classes = {
 # NOTE: This should work, however my computer is so shit it doesn't have AVX
 # @AIModelRegistry.register()
 class MediaPipeSeg(AIModel):
-    _model_classifiers: tuple[str, ...] = tuple(_classes.values())
+    model_classifiers: tuple[str, ...] = tuple(_classes.values())
     model_caching_type: ModelType = ModelType.MEDIAPIPE
     model_file: str = "selfie_multiclass_256x256.tflite"
 
@@ -105,7 +105,7 @@ class MediaPipeSeg(AIModel):
             outputs.append(
                 DetectorOutput(
                     origin=self.model_name,
-                    label=self._handle_label(label),
+                    label=label,
                     score=score,
                     mask=mask.astype(np.uint8),
                     output_type=OutputType.PART,

@@ -17,7 +17,7 @@ from censor_engine.typing import Image
 @AIModelRegistry.register()
 class Nevermore(AIModel):
     # Public
-    _model_classifiers: tuple[str, ...] = (
+    model_classifiers: tuple[str, ...] = (
         "person",
         "face",
         "female_breast_exposed",
@@ -36,7 +36,7 @@ class Nevermore(AIModel):
         "foot_covered",
     )
     model_caching_type: ModelType = ModelType.TORCH
-    model_file: str = "det_v11_big/det_v11_big_640.onnx"
+    model_file: str = "det_v2_big/det_v11_big_640.onnx"
 
     def initiate_model(self) -> None:
         # Load Model
@@ -74,7 +74,7 @@ class Nevermore(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label(names[class_name]),
+                label=names[class_name],
                 score=float(score),
                 bbox=AbsoluteBBox.from_xyxy(bbox),
                 output_type=OutputType.PART,
@@ -85,5 +85,5 @@ class Nevermore(AIModel):
                 classes,
                 strict=False,
             )
-            if names[class_name] in self._model_classifiers
+            if names[class_name] in self.model_classifiers
         ]

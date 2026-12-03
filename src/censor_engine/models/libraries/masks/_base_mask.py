@@ -1,6 +1,7 @@
 from typing import ClassVar
 
 import cv2
+import numpy as np
 
 from censor_engine.libraries.registries import MaskRegistry
 from censor_engine.typing import MaskImage
@@ -31,7 +32,8 @@ class Mask:
         if self.mask_type != MaskType.BAR:
             return (mask_context, kwargs)
 
-        mask_context.mask = self.generate_base_mask(mask_context)
+        if np.array_equal(mask_context.mask, mask_context.empty_mask):
+            mask_context.mask = self.generate_base_mask(mask_context)
         mask_context.mask = self.generate_joint_mask(mask_context)
 
         return (mask_context, kwargs)

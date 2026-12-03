@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from censor_engine.models.core.detection_part._additionals_schema import (
     AdditionalProperties,
 )
+from censor_engine.models.enums import MergeMethod
 from censor_engine.models.libraries.ai_models.output_schemas import (
     AbsoluteBBox,
     DetectorOutput,
@@ -83,7 +84,10 @@ class PartProperties:
             self.bbox = self.original_bbox.rescale_bbox(self.settings.margins)
 
         # Get QoL States
-        self.is_merged = self.group_merge_id is not None
+        self.is_merged = (
+            self.group_merge_id is not None
+            or self.config.image.merging.method == MergeMethod.ALL
+        )
 
     # Methods
     def _load_detector_data(self) -> None:

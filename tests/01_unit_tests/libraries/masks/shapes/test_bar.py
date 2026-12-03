@@ -1,4 +1,5 @@
 from copy import deepcopy
+from functools import reduce
 from pathlib import Path
 from uuid import uuid4
 
@@ -6,6 +7,7 @@ import cv2
 import pytest
 
 from censor_engine.libraries.masks.bar import Bar
+from censor_engine.models.libraries.masks._base_mask import Mask
 from censor_engine.models.libraries.masks.bar_structs import (
     BarInfo,
     BoundingInfo,
@@ -38,61 +40,37 @@ def bounding_info(mask_context_inline_two_parts):
     )
 
 
+names = [
+    "horizontal",
+    "vertical",
+    "single",
+    "diagonal",
+    "quad",
+]
+
+
 @pytest.mark.parametrize("shape_cls", get_masks(MaskType.BAR))
 class TestShapes:
     parent_folder = Path("shape")
 
+    @pytest.mark.parametrize(
+        "name",
+        names,
+        ids=lambda value: "-".join(value.split("-")[::-1]),
+    )
     def test_standard(
-        self, shape_cls, mask_context_inline_two_parts: MaskContext
+        self,
+        shape_cls,
+        name,
+        mock_mask_contexts_merge: dict[str, list[MaskContext]],
     ):
+        mc = mock_mask_contexts_merge
         general_image_library_test(
             shape_cls,
-            mask_context_inline_two_parts,
+            mc[name][0],
             file_path=file_path,
             method_used="internal_generate_mask",
-            prefix=self.parent_folder / "standard",
-        )
-
-    def test_single_part(
-        self, shape_cls, mask_context_single_part: MaskContext
-    ):
-        general_image_library_test(
-            shape_cls,
-            mask_context_single_part,
-            file_path=file_path,
-            method_used="internal_generate_mask",
-            prefix=self.parent_folder / "single_part",
-        )
-
-    def test_diagonal(self, shape_cls, mask_context_diagonal: MaskContext):
-        general_image_library_test(
-            shape_cls,
-            mask_context_diagonal,
-            file_path=file_path,
-            method_used="internal_generate_mask",
-            prefix=self.parent_folder / "diagonal",
-        )
-
-    def test_vertical_stack(
-        self, shape_cls, mask_context_vertical: MaskContext
-    ):
-        general_image_library_test(
-            shape_cls,
-            mask_context_vertical,
-            file_path=file_path,
-            method_used="internal_generate_mask",
-            prefix=self.parent_folder / "vertical_stack",
-        )
-
-    def test_quad_square(
-        self, shape_cls, mask_context_quad_square: MaskContext
-    ):
-        general_image_library_test(
-            shape_cls,
-            mask_context_quad_square,
-            file_path=file_path,
-            method_used="internal_generate_mask",
-            prefix=self.parent_folder / "quad_square",
+            prefix=self.parent_folder / name,
         )
 
 
@@ -101,20 +79,19 @@ class TestModelInternals:
 
     def test_save_angle(
         self,
-        mask_context_three_triangle_top: MaskContext,
-        mask_context_three_triangle_bottom: MaskContext,
+        mock_mask_contexts_merge: dict[str, MaskContext],
+        mock_mask_contexts: dict[str, MaskContext],
     ):
+        diagonal = mock_mask_contexts_merge["diagonal"][0]
+        middle = mock_mask_contexts["offset"][0]
+
         # Angle Persistance
         old_uuid = uuid4()
-        mask_context_three_triangle_top.file_uuid = old_uuid
-        mask_context_three_triangle_bottom.file_uuid = old_uuid
+        diagonal.file_uuid = old_uuid
+        middle.file_uuid = old_uuid
 
-        top_mask = Bar().internal_generate_mask(
-            deepcopy(mask_context_three_triangle_top)
-        )
-        bottom_mask = Bar().internal_generate_mask(
-            deepcopy(mask_context_three_triangle_bottom)
-        )
+        top_mask = Bar().internal_generate_mask(deepcopy(diagonal))
+        bottom_mask = Bar().internal_generate_mask(deepcopy(middle))
         mask_both = cv2.add(top_mask, bottom_mask)
 
         handle_test_data(
@@ -125,10 +102,10 @@ class TestModelInternals:
 
         # Angle Reset
         new_uuid = uuid4()
-        mask_context_three_triangle_bottom.file_uuid = new_uuid
+        diagonal.file_uuid = new_uuid
         general_image_library_test(
             Bar,  # type: ignore
-            mask_context_three_triangle_bottom,
+            middle,
             file_path=file_path,
             method_used="internal_generate_mask",
             prefix=str(self.parent_folder / "angle_reset"),

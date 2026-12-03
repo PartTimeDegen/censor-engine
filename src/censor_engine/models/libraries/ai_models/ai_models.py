@@ -22,7 +22,7 @@ class AIModel(ABC):
     # Model Stuff
     model_file: str
     model_caching_type: ModelType
-    _model_classifiers: tuple[str, ...]
+    model_classifiers: tuple[str, ...]
 
     # Internal
     _model: Any = None
@@ -43,7 +43,7 @@ class AIModel(ABC):
 
     def __init__(self, model_classifiers: tuple[str, ...] | None = None):
         if model_classifiers is not None:
-            self._model_classifiers = model_classifiers
+            self.model_classifiers = model_classifiers
         # Logging and Pre-load Stuff
         logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
@@ -67,12 +67,6 @@ class AIModel(ABC):
     def model_name(self) -> str:
         return self.__class__.__name__
 
-    @property
-    def model_classifiers(self) -> tuple[str, ...]:
-        return tuple(
-            self._handle_label(label) for label in self._model_classifiers
-        )
-
     # Helper Methods
     def _handle_mask(self, mask: MaskImage, input_image: Image) -> MaskImage:
         # Smooth Mask's Edges & Close Holes
@@ -83,9 +77,6 @@ class AIModel(ABC):
             cv2.MORPH_CLOSE,
             kernel,
         )  # type: ignore
-
-    def _handle_label(self, name: str) -> str:
-        return f"{self.model_name}_{name}".upper()
 
     def _download_model_from_hf(self, repo_id: str, file_name: str) -> None:
         self._model_full_path = hf_hub_download(
@@ -159,3 +150,9 @@ class AIModel(ABC):
 
         # Return just the Parts
         return [output[0] for output in outputs_flat]
+
+    def get_formatted_model_classifiers(self) -> list[str]:
+        return [
+            DetectorOutput.format_label(self.model_name, label)
+            for label in self.model_classifiers
+        ]

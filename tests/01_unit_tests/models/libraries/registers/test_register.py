@@ -36,7 +36,7 @@ class TestRegistry:
             module1.ispkg = False
 
             module2 = MagicMock(name="mod2")
-            module2.name = f"{LIBRARIES_BASE_FOLDER}.libraries.example.MOD1"
+            module2.name = f"{LIBRARIES_BASE_FOLDER}.libraries.example.MOD2"
             module2.ispkg = False
 
             package_module = MagicMock(name="subpackage")

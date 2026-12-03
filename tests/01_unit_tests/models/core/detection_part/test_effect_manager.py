@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import cv2
+import pytest
 
 from censor_engine.models.core.detection_part._effect_manager import (
     EffectManager,
@@ -18,6 +19,16 @@ from tests.helpers.test_data_handler import handle_test_data
 file_path = Path(__file__)
 
 
+@pytest.fixture
+def effect_context(mock_images, mock_masks, mock_part_properties):
+    thing = "body"
+    return EffectContext(
+        image=mock_images[thing],
+        mask=mock_masks[thing],
+        part_properties=mock_part_properties[thing],
+    )
+
+
 class TestEffectManager:
     def test_working(self):
         EffectManager([], [])
@@ -30,72 +41,47 @@ class TestEffectManager:
             handle_test_data("apply_censor", ec_output.image, file_path)
 
     class TestApplyListCensors:
-        def test_working(
-            self,
-            base_image: Image,
-            mask_two_parts_quad_square: MaskImage,
-            detection_properties: PartProperties,
-        ):
+        def test_working(self, effect_context: EffectContext):
             em = EffectManager([Censor("Blur"), Censor("Outline")], [])
             image = em.apply_effects_from_list_of_censors(
-                base_image,
-                mask_two_parts_quad_square,  # NOTE: This has 3 dots, that's the mask
-                detection_properties,
+                effect_context.image,
+                effect_context.mask,
+                effect_context.part_properties,
             )
 
             handle_test_data("apply_list_of_censors_working", image, file_path)
 
-        def test_empty(
-            self,
-            base_image: Image,
-            mask_two_parts_quad_square: MaskImage,
-            detection_properties: PartProperties,
-        ):
+        def test_empty(self, effect_context: EffectContext):
             em = EffectManager([], [])
             image = em.apply_effects_from_list_of_censors(
-                base_image,
-                mask_two_parts_quad_square,
-                detection_properties,
+                effect_context.image,
+                effect_context.mask,
+                effect_context.part_properties,
             )
 
             handle_test_data("apply_list_of_censors_empty", image, file_path)
 
     class TestApplyListReverseCensors:
-        def test_working(
-            self,
-            base_image: Image,
-            mask_two_parts_quad_square: MaskImage,
-            mask_three_triangle_top: MaskImage,
-            detection_properties: PartProperties,
-        ):
+        def test_working(self, effect_context: EffectContext):
             em = EffectManager([], [Censor("Blur"), Censor("Outline")])
 
-            multiple_parts_mask = cv2.add(
-                mask_two_parts_quad_square,
-                mask_three_triangle_top,
-            )
-            inverse_mask = cv2.bitwise_not(multiple_parts_mask)
+            inverse_mask = cv2.bitwise_not(effect_context.mask)
             image = em.apply_effects_from_list_of_reverse_censors(
-                base_image,
-                inverse_mask,  # NOTE: This has 3 dots, that's the mask
-                detection_properties,
+                effect_context.image,
+                inverse_mask,
+                effect_context.part_properties,
             )
 
             handle_test_data(
                 "apply_list_of_reverse_censors_working", image, file_path
             )
 
-        def test_empty(
-            self,
-            base_image: Image,
-            mask_two_parts_quad_square: MaskImage,
-            detection_properties: PartProperties,
-        ):
+        def test_empty(self, effect_context: EffectContext):
             em = EffectManager([], [])
             image = em.apply_effects_from_list_of_censors(
-                base_image,
-                mask_two_parts_quad_square,
-                detection_properties,
+                effect_context.image,
+                effect_context.mask,
+                effect_context.part_properties,
             )
 
             handle_test_data(

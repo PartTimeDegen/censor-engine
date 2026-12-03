@@ -1,13 +1,13 @@
-from pathlib import Path
+from pathlib import Path, PosixPath
 
 from censor_engine.models.libraries.configs.settings._file_handling import (
-    FileHandingSettings,
+    FileHandlingSettings,
 )
 
 
 def test_str_to_path():
-    fh = FileHandingSettings.model_validate(
+    fh = FileHandlingSettings.model_validate(
         {"folders": {"uncensored": "something"}}
     )  # type: ignore
 
-    assert fh.folders.uncensored == Path("something")
+    assert fh.folders.uncensored == "something"

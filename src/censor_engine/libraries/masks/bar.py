@@ -56,7 +56,7 @@ class Bar(BarMask):
         tight_bar: bool = False,
         force_angle: float | None = None,
     ) -> MaskImage:
-        if not mask_context.is_merged and not force_vertical:
+        if not (mask_context.is_merged or force_vertical):
             force_horizontal = True
         # Find Contours via Joint Ellipse
         contours = self.get_contours(mask_context, mode=cv2.RETR_EXTERNAL)

@@ -9,10 +9,10 @@ class _Files(BaseModel):
 
 
 class _Folders(BaseModel):
-    uncensored: Path = Path("uncensored")
-    censored: Path = Path("censored")
+    uncensored: str = "uncensored"
+    censored: str = "censored"
 
 
-class FileHandingSettings(BaseModel):
+class FileHandlingSettings(BaseModel):
     files: _Files = Field(default_factory=_Files)
     folders: _Folders = Field(default_factory=_Folders)

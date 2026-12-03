@@ -40,7 +40,7 @@ class NudeNet(AIModel):
 
     """
 
-    _model_classifiers: tuple[str, ...] = (
+    model_classifiers: tuple[str, ...] = (
         "FACE_FEMALE",
         "ARMPITS_EXPOSED",
         "ARMPITS_COVERED",
@@ -101,7 +101,7 @@ class NudeNet(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label(names[label]),
+                label=names[label],
                 score=float(score),
                 bbox=AbsoluteBBox.from_xyxy(bbox),
                 output_type=OutputType.PART,

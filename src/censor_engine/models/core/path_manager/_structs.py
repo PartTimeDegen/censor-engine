@@ -3,7 +3,7 @@ from pathlib import Path
 
 from censor_engine.models.core.path_manager.schemas import FileType
 from censor_engine.models.libraries.configs.settings._file_handling import (
-    FileHandingSettings,
+    FileHandlingSettings,
 )
 
 
@@ -22,7 +22,7 @@ class ToolPaths:
 
 @dataclass(slots=True)
 class ConfigShortcuts:
-    file_config: FileHandingSettings
+    file_config: FileHandlingSettings
     uncensored_base_dir: Path = field(init=False)
     censored_base_dir: Path = field(init=False)
 

@@ -17,7 +17,7 @@ from censor_engine.typing import Image
 @AIModelRegistry.register()
 class YoloSeg(AIModel):
     # Public
-    _model_classifiers: tuple[str, ...] = ("person",)
+    model_classifiers: tuple[str, ...] = ("person",)
     model_caching_type: ModelType = ModelType.TORCH
     model_file: str = "yolo26x-seg.pt"
     # NOTE: This might need testing or access to the config
@@ -63,7 +63,7 @@ class YoloSeg(AIModel):
         return [
             DetectorOutput(
                 origin=self.model_name,
-                label=self._handle_label(names[class_name]),
+                label=names[class_name],
                 score=float(score),
                 bbox=AbsoluteBBox.from_xyxy(bbox),
                 mask=self._handle_mask(mask, image),
@@ -76,5 +76,5 @@ class YoloSeg(AIModel):
                 masks,
                 strict=False,
             )
-            if names[class_name] in self._model_classifiers
+            if names[class_name] in self.model_classifiers
         ]
