@@ -207,3 +207,5 @@ scripts/test_scripts/*
 !scripts/test_scripts/.gitkeep
 *.pt
 !src/censor_engine/models/**/*.json
+
+cache.db

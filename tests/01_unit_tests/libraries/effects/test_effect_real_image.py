@@ -41,7 +41,7 @@ def effect_context_test_image(
 files = [path.parts[1] for path in list(Path("zz_test_images").glob("*"))]
 
 effect_list = EffectRegistry.get_all().values()
-effects_sorted = sorted(effect_list, key=lambda x: x.__name__)
+effects_sorted = sorted(effect_list, key=lambda x: type(x).__name__)
 
 
 # @pytest.mark.parametrize("file_name", files)

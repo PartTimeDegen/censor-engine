@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from censor_engine.libraries.registries import AIModelRegistry
@@ -78,20 +80,109 @@ class PartSettings(BaseModel):
 
 
 class DetectionSettings(BaseModel):
-    enabled_parts: list[str] | None = None
+    enabled_parts: list[str] | Literal["all"] | None = None
     default_settings: PartSettings = Field(default_factory=PartSettings)
     part_settings: dict[str, PartSettings] = Field(default_factory=dict)
 
     @model_validator(mode="after")
+    def normalise_part_settings_key(self):
+        self.part_settings = {
+            key.upper(): value for key, value in self.part_settings.items()
+        }
+        return self
+
+    @model_validator(mode="after")
+    def apply_enabled_parts(self):
+        # Handle when Parts are not Specified
+        if self.enabled_parts is None:
+            self.enabled_parts = AIModelRegistry.get(
+                DEFAULT_MODEL
+            ).get_formatted_model_classifiers()
+            return self
+
+        # Missing Parts (If only Reversed Censor is used)
+        if self.enabled_parts == []:
+            return self
+
+        # Handle if "all" is used
+        if (
+            isinstance(self.enabled_parts, list)
+            and self.enabled_parts[0].upper() == "ALL"
+        ) or (
+            isinstance(self.enabled_parts, str)
+            and self.enabled_parts.upper() == "ALL"
+        ):
+            list_of_labels: list[list[str]] = [
+                model.get_formatted_model_classifiers()
+                for model in AIModelRegistry.get_all().values()
+            ]
+            self.enabled_parts = [
+                item for sublist in list_of_labels for item in sublist
+            ]
+            return self
+
+        # Handle Model-wide Parts
+        models = AIModelRegistry.get_all()
+        self.enabled_parts = [part.upper() for part in self.enabled_parts]
+        parts: list[str] = []
+        for part in self.enabled_parts:
+            if part in models:
+                parts += models[part].get_formatted_model_classifiers()
+            else:
+                parts.append(part)
+        self.enabled_parts = parts
+
+        return self
+
+    @model_validator(mode="after")
+    def check_enabled_parts_exist(self):
+        labels = [
+            value.get_formatted_model_classifiers()
+            for value in AIModelRegistry.get_all().values()
+        ]
+        set_labels = {item for sublist in labels for item in sublist}
+        difference = set(self.enabled_parts) - set_labels
+        filtered_diff = {
+            diff
+            for diff in difference
+            if not (
+                diff.startswith(("INFERRED_", "TESTING_"))
+                or diff.endswith("_MASK")
+            )
+        }
+        if len(filtered_diff) != 0:
+            msg = f"Some labels were miswritten: {filtered_diff}"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def check_part_settings_exist(self):
+
+        difference = set(self.part_settings) - set(self.enabled_parts)
+        filtered_diff = {
+            diff
+            for diff in difference
+            if not (diff.startswith("INFERRED_") or diff.endswith("_MASK"))
+        }
+        if len(filtered_diff) != 0:
+            msg = f"Some labels were miswritten: {filtered_diff}"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def sort_parts(self):
+        self.enabled_parts = sorted(self.enabled_parts)
+        return self
+
+    @model_validator(mode="after")
     def apply_defaults(self):
         resolved_parts: dict[str, PartSettings] = {}
-        enabled_parts = (
-            list(DEFAULT_ENABLED_PARTS)
-            if self.enabled_parts is None
-            else self.enabled_parts
-        )
 
-        for part in enabled_parts:
+        if self.enabled_parts is None:
+            msg = "Validators didn't work"
+            raise TypeError(msg)
+
+        for part in self.enabled_parts:
             # Check if Part was Mentioned
             custom_part_config = self.part_settings.get(part)
 
@@ -120,26 +211,4 @@ class DetectionSettings(BaseModel):
                 resolved_parts[part].censors = []
 
         self.part_settings = resolved_parts
-        return self
-
-    @model_validator(mode="after")
-    def apply_enabled_parts(self):
-        # Handle when Parts are not Specified
-        if self.enabled_parts is None:
-            self.enabled_parts = AIModelRegistry.get(
-                DEFAULT_MODEL
-            )().get_formatted_model_classifiers()
-            return self
-
-        # Handle Model-wide Parts
-        models = AIModelRegistry.get_all()
-        self.enabled_parts = [part.upper() for part in self.enabled_parts]
-        parts: list[str] = []
-        for part in self.enabled_parts:
-            if part in models:
-                parts += models[part]().get_formatted_model_classifiers()
-            else:
-                parts.append(part)
-        self.enabled_parts = parts
-
         return self

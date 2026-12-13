@@ -101,6 +101,8 @@ from pydantic import BaseModel, Field, model_validator
 
 import __main__
 from censor_engine import PROJECT_ROOT
+from censor_engine.models.enums import MergeMethod
+from censor_engine.models.libraries.configs._helper_types import Groups
 
 from ._constants import CURRENT_VERSION
 from .settings._detection import DetectionSettings
@@ -175,5 +177,36 @@ class Config(BaseModel):
 
     @model_validator(mode="after")
     def apply_merge_groups(self):
+        if self.groups.merging != []:
+            return self
+
+        enabled_parts = self.detection.enabled_parts
+        if enabled_parts is None:
+            msg = "Shouldn't happen"
+            raise TypeError(msg)
+
+        groups: Groups = []
+        match self.image.merging.method:
+            case MergeMethod.ALL | MergeMethod.FULL:
+                groups.append(enabled_parts)
+
+            case MergeMethod.CATEGORIES:
+                filtered_parts: dict[str, list[str]] = {}
+                for part in enabled_parts:
+                    rough_part = (
+                        part
+                            .replace("_COVERED", "")
+                            .replace("_EXPOSED", "")
+                    )  # fmt: skip
+                    filtered_parts.setdefault(rough_part, []).append(part)
+                groups += list(filtered_parts.values())
+
+            case MergeMethod.PARTS:
+                groups += [[part] for part in enabled_parts]
+
+            case MergeMethod.GROUPS | MergeMethod.NONE:
+                return self
+
+        self.groups.merging = groups
 
         return self

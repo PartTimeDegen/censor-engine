@@ -71,6 +71,7 @@ class Fashn(AIModel):
             raise TypeError(msg)
 
         results = self._model.predict(image)
+        self.caching.handle_cache()
 
         # Build Output
         return [

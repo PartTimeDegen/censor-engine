@@ -135,7 +135,7 @@ class TestDetectionSettings:
                 ds.enabled_parts
                 == AIModelRegistry.get(
                     "NUDENET"
-                )().get_formatted_model_classifiers()
+                ).get_formatted_model_classifiers()
             )
 
         def test_model_wide_parts(self):
@@ -150,12 +150,35 @@ class TestDetectionSettings:
             assert sorted(ds.enabled_parts) == sorted(
                 AIModelRegistry.get(
                     "NUDENET"
-                )().get_formatted_model_classifiers()
+                ).get_formatted_model_classifiers()
                 + AIModelRegistry.get(
                     "NEVERMORE"
-                )().get_formatted_model_classifiers()
+                ).get_formatted_model_classifiers()
                 + ["HUMANPARSE_HAIR", "YOLOSEG_PERSON"]
             ), ds.enabled_parts
+
+        def test_models_all(self):
+            all_models = [
+                model.get_formatted_model_classifiers()
+                for model in AIModelRegistry.get_all().values()
+            ]
+
+            all_models = sorted(
+                [item for sublist in all_models for item in sublist]
+            )
+
+            ds = DetectionSettings(enabled_parts=["all"])
+            assert sorted(ds.enabled_parts) == all_models
+
+            ds = DetectionSettings(enabled_parts="all")
+            assert sorted(ds.enabled_parts) == all_models
+
+        def test_check_labels_exist(self):
+            DetectionSettings(enabled_parts=["YOLOSEG_PERSON"])
+            DetectionSettings(enabled_parts=["YOLOSEG_PERSON_MASK"])
+            DetectionSettings(enabled_parts=["INFERRED_SKIN"])
+            with pytest.raises(ValueError):
+                DetectionSettings(enabled_parts=["thing"])
 
     class TestDefaultSettings:
         def test_baseline(self):
@@ -183,9 +206,9 @@ class TestDetectionSettings:
                 },  # type: ignore
             )
             assert len(ds.part_settings) == 1
-            assert ds.part_settings["Thing"].mask == "CIRCLE"
-            assert ds.part_settings["Thing"].state == PartState.PROTECTED
-            assert ds.part_settings["Thing"].fade == 0.5
+            assert ds.part_settings["THING"].mask == "CIRCLE"
+            assert ds.part_settings["THING"].state == PartState.PROTECTED
+            assert ds.part_settings["THING"].fade == 0.5
 
         def test_default_enabled_parts(self):
             ds = DetectionSettings()
@@ -201,9 +224,9 @@ class TestDetectionSettings:
                 part_settings={"Thing": {}},  # type: ignore
             )
             assert len(ds.part_settings) == 1
-            assert ds.part_settings["Thing"].mask == DEFAULT_MASK
-            assert ds.part_settings["Thing"].state == PartState.UNPROTECTED
-            assert ds.part_settings["Thing"].fade == 0.0
+            assert ds.part_settings["THING"].mask == DEFAULT_MASK
+            assert ds.part_settings["THING"].state == PartState.UNPROTECTED
+            assert ds.part_settings["THING"].fade == 0.0
 
         def test_empty(self):
             ds = DetectionSettings(part_settings={})  # type: ignore
@@ -222,9 +245,9 @@ class TestDetectionSettings:
                 },  # type: ignore
             )
             assert len(ds.part_settings) == 2
-            assert ds.part_settings["Thing"].mask == "CIRCLE"
-            assert ds.part_settings["Thing"].state == PartState.PROTECTED
-            assert ds.part_settings["Thing"].fade == 0.5
-            assert ds.part_settings["Thing2"].mask == DEFAULT_MASK
-            assert ds.part_settings["Thing2"].state == PartState.UNPROTECTED
-            assert ds.part_settings["Thing2"].fade == 0.0
+            assert ds.part_settings["THING"].mask == "CIRCLE"
+            assert ds.part_settings["THING"].state == PartState.PROTECTED
+            assert ds.part_settings["THING"].fade == 0.5
+            assert ds.part_settings["THING2"].mask == DEFAULT_MASK
+            assert ds.part_settings["THING2"].state == PartState.UNPROTECTED
+            assert ds.part_settings["THING2"].fade == 0.0

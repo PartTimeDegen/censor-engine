@@ -157,10 +157,6 @@ class PartStateMechanism:
 
                 part_pair = PartPair(part_a, part_b)
 
-                cv2.imwrite(
-                    f"_{counter}.jpg",
-                    part_a.mask_manager.current_mask,
-                )
                 # MATCHING: Merge if both parts have the same settings
                 if part_pair.matching_censors and part_pair.matching_state:
                     StateHandlingStrategy.matching_state(

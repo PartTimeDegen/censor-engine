@@ -153,6 +153,6 @@ class AIModel(ABC):
 
     def get_formatted_model_classifiers(self) -> list[str]:
         return [
-            DetectorOutput.format_label(self.model_name, label)
+            DetectorOutput.format_label(label, self.model_name)
             for label in self.model_classifiers
         ]

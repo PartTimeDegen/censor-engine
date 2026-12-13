@@ -55,6 +55,7 @@ class HumanParse(AIModel):
             conf=0.001,
             iou=0.7,
         )[0]
+        self.caching.handle_cache()
 
         # Quick Return
         res_boxes = results.boxes

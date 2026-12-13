@@ -84,6 +84,7 @@ class NudeNet(AIModel):
             raise TypeError(msg)
 
         results = self._model.predict(source=image, device=self._device)[0]
+        self.caching.handle_cache()
         boxes = results.boxes
 
         # Save Resources if Empty

@@ -32,7 +32,7 @@ class TestBaseMask:
             assert mc == mask_context_inline_two_parts
 
             # Bar Case
-            joint_mask = MaskRegistry.get("JointBox")().generate_mask(
+            joint_mask = MaskRegistry.get("JointBox").generate_mask(
                 mask_context_inline_two_parts
             )
 
@@ -96,7 +96,7 @@ class TestBaseMask:
         ):
             mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
 
-            single_mask = MaskRegistry.get("Box")().generate_mask(
+            single_mask = MaskRegistry.get("Box").generate_mask(
                 mask_context_inline_two_parts
             )
             assert np.array_equal(
@@ -110,7 +110,7 @@ class TestBaseMask:
             mock_mask_contexts,
         ):
             mask_context_inline_two_parts = mock_mask_contexts["horizontal"][0]
-            joint_mask = MaskRegistry.get("JointBox")().generate_mask(
+            joint_mask = MaskRegistry.get("JointBox").generate_mask(
                 mask_context_inline_two_parts
             )
             assert np.array_equal(

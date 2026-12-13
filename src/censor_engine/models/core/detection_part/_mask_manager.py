@@ -93,7 +93,7 @@ class MaskManager:
             msg = f"Mask {mask} does not Exist! {[masks.keys()]}"
             raise ValueError(msg)
 
-        return masks[mask]()
+        return masks[mask]
 
     def create_empty_mask(
         self,

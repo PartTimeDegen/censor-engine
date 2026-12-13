@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from tests.helpers._config import IGNORE_CHECKME
+from tests.helpers.controls import IGNORE_CHECKME
 
 
 def _get_test_data_path(file_path: Path) -> Path:

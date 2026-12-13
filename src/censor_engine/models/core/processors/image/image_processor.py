@@ -1,9 +1,14 @@
 from dataclasses import dataclass, field
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import cv2
 
 from censor_engine.models.core.detection_part.detection_part import PartList
+from censor_engine.models.core.output_caching.crud import (
+    add_hash,
+    read_detection,
+    read_hash,
+)
 from censor_engine.models.core.processors.image.model_manager import (
     ModelManager,
 )
@@ -40,12 +45,29 @@ class ImageProcessor:
         self,
         input_image: Image,
         model_manager: ModelManager,
+        file_hash: str,
+        *,
+        frame: int = 0,
+        file_uuid: UUID | None = None,
     ) -> Image:
+        if file_uuid is None:
+            file_uuid = uuid4()
+
+        # Caching Hash
+        media_id = read_hash(file_hash)
+        existing_cache = True
+        if media_id is None:
+            media_id = add_hash(file_hash)
+            existing_cache = False
+
         # Detection
         detected_outputs: list[DetectorOutput] = (
             self._detection_manager.run_detection_pipeline(
                 input_image=input_image,
                 model_manager=model_manager,
+                media_id=media_id,
+                frame=frame,
+                existing_cache=existing_cache,
             )
         )
 
@@ -71,7 +93,7 @@ class ImageProcessor:
             self._part_manager.run_part_generation_pipeline(
                 detected_outputs,
                 model_manager.config,
-                uuid4(),
+                file_uuid,
                 input_image.shape[:2],
             )
         )

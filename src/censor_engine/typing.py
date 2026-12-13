@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated
 
 import numpy as np
@@ -9,6 +10,10 @@ Image = Annotated[
 ]  # generic color image (HWC)
 GrayImage = Annotated[NDArray[np.uint8], ("H", "W")]  # grayscale
 ProcessedImage = Annotated[NDArray[np.float32], ("H", "W", "C")]
+
+# Video
+VideoPath = Path
+Frame = Image
 
 # Masks
 MaskImage = Annotated[NDArray[np.uint8], ("H", "W")]  # logical mask

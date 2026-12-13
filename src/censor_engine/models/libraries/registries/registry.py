@@ -19,6 +19,7 @@ class Registry:
     modules_loaded: bool = False
 
     _registry: dict[str, type] = field(default_factory=dict)
+    _loaded_registry: dict[str, type] = field(default_factory=dict)
 
     @property
     def _library_import_path(self) -> str:
@@ -59,7 +60,7 @@ class Registry:
                 msg = f"{name} is already registered"
                 raise ValueError(msg)
 
-            self._registry[name] = cls
+            self._registry[name] = cls()
             return cls
 
         return decorator

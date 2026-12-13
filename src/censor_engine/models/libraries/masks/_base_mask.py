@@ -70,15 +70,15 @@ class Mask:
     # API Helpers
     def generate_base_mask(self, mask_context: MaskContext) -> MaskImage:
         obj_mask = MaskRegistry.get(self.base_mask)
-        return obj_mask().generate_mask(mask_context=mask_context)
+        return obj_mask.generate_mask(mask_context=mask_context)
 
     def generate_single_mask(self, mask_context: MaskContext) -> MaskImage:
         obj_mask = MaskRegistry.get(self.single_mask)
-        return obj_mask().generate_mask(mask_context=mask_context)
+        return obj_mask.generate_mask(mask_context=mask_context)
 
     def generate_joint_mask(self, mask_context: MaskContext) -> MaskImage:
         obj_mask = MaskRegistry.get(self.joint_mask)
-        return obj_mask().generate_mask(mask_context=mask_context)
+        return obj_mask.generate_mask(mask_context=mask_context)
 
     def get_contours(
         self,

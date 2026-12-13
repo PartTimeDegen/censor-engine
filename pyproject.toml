@@ -19,6 +19,8 @@ dependencies = [
     "pytest-mock>=3.17.0",
     "pyyaml>=6.0.2",
     "safetensors>=0.8.0",
+    "shapely>=2.2.0",
+    "sqlalchemy>=2.1.10",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
     "tqdm>=4.70.1",
@@ -38,7 +40,9 @@ dev = [
     "pyinstaller>=6.19.0",
     "pyright>=1.1.403",
     "pytest>=8.4.1",
+    "pytest-profiling>=1.8.1",
     "ruff>=0.12.7",
+    "snakeviz>=2.2.2",
     "types-pyyaml>=6.0.12.20250516",
 ]
 

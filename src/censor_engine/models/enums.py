@@ -8,8 +8,9 @@ class PartState(IntEnum):
 
 
 class MergeMethod(IntEnum):
-    NONE = 1
-    GROUPS = 2
-    PARTS = 3
-    FULL = 4
-    ALL = 5
+    NONE = 1  # None of the parts
+    GROUPS = 2  # Groups (sets)
+    PARTS = 3  # By label (eg. Breasts)
+    CATEGORIES = 5  # By rough label (eg. Breasts_exposed and Breasts_covered)
+    FULL = 6  # Everything? (Honestly forgot lol)
+    ALL = 7  # Ditto

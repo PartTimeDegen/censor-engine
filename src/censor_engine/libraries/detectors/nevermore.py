@@ -36,7 +36,7 @@ class Nevermore(AIModel):
         "foot_covered",
     )
     model_caching_type: ModelType = ModelType.TORCH
-    model_file: str = "det_v2_big/det_v11_big_640.onnx"
+    model_file: str = "det_v2_big/det_v2_big_640.onnx"
 
     def initiate_model(self) -> None:
         # Load Model
@@ -58,6 +58,7 @@ class Nevermore(AIModel):
             device=self._device,
             retina_masks=True,
         )[0]
+        self.caching.handle_cache()
 
         # Quick Return
         res_boxes = results.boxes

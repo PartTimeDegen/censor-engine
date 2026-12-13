@@ -72,6 +72,7 @@ class MediaPipeSeg(AIModel):
         self._model = mp.tasks.vision.ImageSegmenter.create_from_options(
             model_options
         )
+        self.caching.handle_cache()
 
         self.print_model_and_device()
 

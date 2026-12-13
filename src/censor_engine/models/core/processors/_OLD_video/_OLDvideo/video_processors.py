@@ -102,34 +102,8 @@ class VideoProcessor:
         signal.signal(signal.SIGINT, handle_exit)  # Ctrl+C
         signal.signal(signal.SIGTERM, handle_exit)  # kill
 
-    def __get_codec_from_extension(self, filename: str) -> str:
-        """
-        This function is used to find the correct codec used by OpenCV.
-
-        :param str filename: Name of the file, it will determine the extension
-        """
-        ext = Path(filename).suffix.lower()
-        codec_mapping = {
-            ".mp4": "mp4v",  # MPEG-4
-            ".avi": "XVID",  # AVI format
-            ".mov": "avc1",  # QuickTime
-            ".mkv": "X264",  # Matroska
-            ".webm": "mp4v",  # WebM format
-        }
-        return codec_mapping.get(ext, "mp4v")  # Default to 'mp4v' if unknown
-
     def __extract_audio(self) -> None:
         ffmpeg = os.environ.get("FFMPEG_BINARY", "ffmpeg")
-
-        def has_audio(path: Path) -> bool:
-            p = subprocess.run(  # noqa: S603 # TODO: Check, should be okay
-                [ffmpeg, "-i", str(path)],
-                check=False,
-                stderr=subprocess.PIPE,
-                stdout=subprocess.DEVNULL,
-                text=True,
-            )
-            return "Audio:" in p.stderr
 
         self._video_has_audio = has_audio(self._file_path)
         if not self._video_has_audio:

@@ -1,3 +1,7 @@
+from censor_engine.models.core.output_caching.crud import (
+    add_detection,
+    read_detection,
+)
 from censor_engine.models.core.processors.image.model_manager import (
     ModelManager,
 )
@@ -14,15 +18,43 @@ class DetectionManager:
         self,
         input_image: Image,
         model_manager: ModelManager,
+        media_id: int,
+        frame: int,
+        *,
+        existing_cache: bool,
     ) -> list[DetectorOutput]:
-        # TODO: Add Caching Here
-
         # Predict the Image with the Models
-        predictions: list[DetectorOutput] = [
-            output
-            for model in model_manager.running_models
-            for output in model.predict(input_image)
-        ]
+        predictions: list[DetectorOutput] = []
+        for model in model_manager.running_models:
+            # Check Cache if not get from Models
+            missing_data = False
+            output = (
+                read_detection(
+                    media_id=media_id,
+                    model=model.model_name,
+                    frame=frame,
+                )
+                if existing_cache
+                else None
+            )
+            if output is None:
+                missing_data = True
+                output = model.predict(input_image)
+
+            if output is None:
+                msg = "This shouldn't happen"
+                raise ValueError(msg)
+
+            # Save to Cache if Needed
+            if missing_data:
+                add_detection(
+                    media_id=media_id,
+                    model=model.model_name,
+                    frame=frame,
+                    outputs=output,
+                )
+
+            predictions += output
 
         # Infer addition stuff
         inferred = InferredDetectionParts()

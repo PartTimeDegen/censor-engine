@@ -229,7 +229,7 @@ class Palette(ColourEffect):
             raise ValueError(msg)
         img = effect_context.image.reshape(-1, 3).astype(np.float32)
 
-        palette_array = np.array(self.palette, dtype=np.float32)  # type: ignore
+        palette_array = np.array(self.PALETTES[palette], dtype=np.float32)  # type: ignore
         distances = np.sum(
             (img[:, None] - palette_array[None, :]) ** 2,
             axis=2,

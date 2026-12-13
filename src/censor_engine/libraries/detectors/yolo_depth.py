@@ -35,6 +35,7 @@ class YoloDepth(AIModel):
             device=self._device,
             retina_masks=True,
         )[0]
+        self.caching.handle_cache()
 
         # Process the Results
         depth = results[0].depth.data.cpu().numpy()

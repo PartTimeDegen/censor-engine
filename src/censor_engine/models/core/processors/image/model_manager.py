@@ -112,6 +112,9 @@ class ModelManager:
         # Initiate the Models
         found_models = AIModelRegistry.get_all()
         for model in self.models_used_names:
-            found = found_models[model]()
+            found = found_models[model]
             found.initiate_model()  # type: ignore
             self.running_models.append(found)  # type: ignore
+
+    def get_model_names(self) -> list[str]:
+        return [model.model_name for model in self.running_models]

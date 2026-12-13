@@ -44,6 +44,7 @@ class YoloSeg(AIModel):
             device=self._device,
             retina_masks=True,
         )[0]
+        self.caching.handle_cache()
 
         # Quick Return
         res_boxes = results.boxes
@@ -57,7 +58,9 @@ class YoloSeg(AIModel):
         names = results.names
 
         # # Masks Require Rescaling
-        masks = list(results.masks.data.cpu().numpy() * 255)
+        masks = []
+        if results.masks is not None:
+            masks = list(results.masks.data.cpu().numpy() * 255)
 
         # Build Output
         return [

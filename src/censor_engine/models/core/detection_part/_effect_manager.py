@@ -107,4 +107,4 @@ class EffectManager:
             msg = f"Effect {effect} does not Exist! {[effects.keys()]}"
             raise ValueError(msg)
 
-        return effects[effect]()
+        return effects[effect]

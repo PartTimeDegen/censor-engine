@@ -125,7 +125,7 @@ class Origin(TypedDict):
     output_type: OutputType
 
 
-nude_net: Origin = {"origin": "NUDENET", "output_type": OutputType.PART}
+nude_net: Origin = {"origin": "TESTING", "output_type": OutputType.PART}
 
 
 def format_name(x: str) -> str:
